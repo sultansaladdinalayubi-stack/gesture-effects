@@ -248,7 +248,12 @@ export class Disco extends Effect {
     p.drawImage(ctx.canvas, 0, 0, w, h);
     p.globalCompositeOperation = "destination-in";
     p.filter = `blur(${Math.max(1, w * 0.004)}px)`;
+    // Mask berasal dari video asli, sedangkan kanvas menampilkan versi cermin.
+    p.save();
+    p.translate(w, 0);
+    p.scale(-1, 1);
     p.drawImage(this.maskCanvas, 0, 0, w, h);
+    p.restore();
     p.filter = "none";
     p.globalCompositeOperation = "source-over";
     return this.person;
