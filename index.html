@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gesture Effects Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <h1>Gesture Effects</h1>
+      <p>Jempol ke bawah &rarr; hujan &middot; Love &rarr; hati &middot; Rock &rarr; disko</p>
+    </header>
+    <div class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div id="overlay" class="overlay">
+        <button id="start" type="button">Mulai Kamera</button>
+        <p id="status" role="status">Klik tombol di atas, lalu izinkan akses kamera.</p>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
