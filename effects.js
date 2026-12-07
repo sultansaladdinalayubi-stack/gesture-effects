@@ -178,11 +178,16 @@ export class Disco extends Effect {
     this.rays = document.createElement("canvas");
     this.maskCanvas = document.createElement("canvas");
     this.person = document.createElement("canvas");
+    this.center = null;
+    this.velX = 0;
+    this.lean = 0;
+    this.dt = 1 / 60;
   }
 
   update(active, dt) {
     this.fade(active, dt);
     this.clock += dt;
+    this.dt = Math.min(dt, 0.1);
   }
 
   _ensureSize(w, h) {
@@ -261,8 +266,25 @@ export class Disco extends Effect {
       origin = this._prepareMask(mask, w, h);
       if (origin) personCanvas = this._capturePerson(ctx, w, h);
     }
-    const cx = origin ? origin.x : w / 2;
-    const cy = origin ? origin.y : h * 0.55;
+    // Pusat sinar mengikuti badan: dikejar cepat (~50 ms) supaya responsif,
+    // dengan kecepatan horizontal untuk memiringkan sinar sesuai arah gerak.
+    if (origin) {
+      if (!this.center || this.level < 0.05) {
+        this.center = { x: origin.x, y: origin.y };
+        this.velX = 0;
+      } else {
+        const k = 1 - Math.exp(-this.dt / 0.05);
+        const prevX = this.center.x;
+        this.center.x += (origin.x - this.center.x) * k;
+        this.center.y += (origin.y - this.center.y) * k;
+        const rawVx = Math.max(-900, Math.min(900, (this.center.x - prevX) / Math.max(this.dt, 1e-3)));
+        this.velX += (rawVx - this.velX) * (1 - Math.exp(-this.dt / 0.08));
+      }
+    }
+    const cx = this.center ? this.center.x : w / 2;
+    const cy = this.center ? this.center.y : h * 0.55;
+    const targetLean = Math.max(-0.45, Math.min(0.45, -this.velX * 0.0007));
+    this.lean += (targetLean - this.lean) * (1 - Math.exp(-this.dt / 0.1));
 
     ctx.fillStyle = `rgba(30, 12, 25, ${0.45 * this.level})`;
     ctx.fillRect(0, 0, w, h);
@@ -272,7 +294,7 @@ export class Disco extends Effect {
     const reach = Math.max(w, h) * 1.3;
     const step = TAU / this.beams;
     for (let i = 0; i < this.beams; i += 1) {
-      const angle = i * step + this.clock * 0.35;
+      const angle = i * step + this.clock * 0.35 + this.lean;
       const pulse = Math.sin(this.clock * this.speed[i] + this.phase[i]);
       const half = step * 0.3;
       const r = reach * (0.75 + 0.25 * pulse);
